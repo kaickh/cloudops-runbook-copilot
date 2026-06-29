@@ -25,6 +25,9 @@ class IncidentState(TypedDict, total=False):
     severity: Optional[Severity]
     confidence: float
     retrieved_docs: list[dict[str, Any]]
+    retrieved_notes: list[dict[str, Any]]
+    kb_coverage: float
+    kb_coverage_weak: bool
     selected_tools: list[str]
     tool_results: dict[str, Any]
     risk_level: Optional[RiskLevel]

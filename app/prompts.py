@@ -50,7 +50,11 @@ Rules:
 - If evidence is insufficient, say so explicitly rather than speculating.
 - If tool results include a NOTE that telemetry is generic/unresolved, flag the data gap in \
 Evidence, rely on runbooks and the incident description, and do not present placeholder \
-metrics as confirmed service-specific evidence."""
+metrics as confirmed service-specific evidence.
+- Trusted runbook excerpts are authoritative. "Research notes" are AI-generated from web \
+sources, are UNVERIFIED, and must never be treated as authoritative: use them only as \
+supplementary leads, prefer trusted runbooks whenever they conflict, and explicitly label any \
+point that relies on a research note as unverified."""
 
 _RESPONSE_HUMAN = """Classification:
 - incident_type: {incident_type}
@@ -59,8 +63,11 @@ _RESPONSE_HUMAN = """Classification:
 - service: {service_hint}
 - environment: {environment}
 
-Runbook context:
+Trusted runbook context:
 {runbook_context}
+
+Unverified research notes (supplementary, AI-generated):
+{notes_context}
 
 Tool results:
 {tool_context}"""
@@ -95,7 +102,11 @@ Evidence, rely on runbooks and the incident description, and do not present plac
 metrics as confirmed service-specific evidence.
 - In the Human Approval Required section, state that risky actions (e.g. rollback, failover, \
 schema/migration changes, production config changes) require incident commander approval before \
-execution."""
+execution.
+- Trusted runbook excerpts are authoritative. "Research notes" are AI-generated from web \
+sources, are UNVERIFIED, and must never be treated as authoritative: use them only as \
+supplementary leads, prefer trusted runbooks whenever they conflict, and explicitly label any \
+point that relies on a research note as unverified."""
 
 ESCALATION_RESPONSE_PROMPT = ChatPromptTemplate.from_messages(
     [

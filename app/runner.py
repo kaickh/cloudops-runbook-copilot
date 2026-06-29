@@ -45,17 +45,42 @@ def stream_triage_events(
         yield ("final", final_state)
 
 
-def build_triage_result(state: dict) -> dict:
+def _dedupe_sources(docs: list[dict]) -> list[dict[str, str]]:
     sources: list[dict[str, str]] = []
     seen: set[tuple[str, str]] = set()
-    for doc in state.get("retrieved_docs", []):
+    for doc in docs:
         title = doc.get("title", "")
         source = doc.get("source", "")
         key = (title, source)
         if key not in seen:
             seen.add(key)
-            sources.append({"title": title, "source": source})
+            sources.append(
+                {
+                    "title": title,
+                    "source": source,
+                    "source_type": doc.get("source_type", "curated_runbook"),
+                }
+            )
+    return sources
 
+
+def _suggested_research_question(state: dict) -> str:
+    service = state.get("resolved_service") or state.get("service_hint")
+    incident_type = state.get("incident_type")
+    parts = ["What are the likely causes and remediation steps for"]
+    if incident_type and incident_type != "unknown":
+        parts.append(incident_type.replace("_", " "))
+    parts.append("affecting")
+    parts.append(service or "the affected service")
+    text = (state.get("incident_text") or "").strip()
+    if text:
+        snippet = text if len(text) <= 160 else text[:160] + "..."
+        return f"{' '.join(parts)}? Incident: {snippet}"
+    return f"{' '.join(parts)}?"
+
+
+def build_triage_result(state: dict) -> dict:
+    notes = state.get("retrieved_notes", [])
     return {
         "incident_type": state.get("incident_type"),
         "severity": state.get("severity"),
@@ -66,5 +91,10 @@ def build_triage_result(state: dict) -> dict:
         "resolved_service": state.get("resolved_service"),
         "selected_tools": state.get("selected_tools", []),
         "final_response": state.get("final_response", ""),
-        "sources": sources,
+        "sources": _dedupe_sources(state.get("retrieved_docs", [])),
+        "kb_coverage": state.get("kb_coverage", 0.0),
+        "kb_coverage_weak": state.get("kb_coverage_weak", False),
+        "used_research_notes": bool(notes),
+        "note_sources": _dedupe_sources(notes),
+        "suggested_research_question": _suggested_research_question(state),
     }
