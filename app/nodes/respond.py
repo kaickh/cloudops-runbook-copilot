@@ -1,7 +1,7 @@
 import json
 
 from app.models import get_chat_model
-from app.prompts import RESPONSE_PROMPT
+from app.prompts import ESCALATION_RESPONSE_PROMPT, RESPONSE_PROMPT
 from app.state import IncidentState
 
 
@@ -50,4 +50,23 @@ def generate_standard_response(state: IncidentState) -> IncidentState:
 
 
 def generate_escalation_safe_response(state: IncidentState) -> IncidentState:
-    return {"final_response": "(stub) escalation-safe triage summary"}
+    messages = ESCALATION_RESPONSE_PROMPT.format_messages(
+        incident_type=state.get("incident_type", "unknown"),
+        severity=state.get("severity", "unknown"),
+        confidence=state.get("confidence", 0.0),
+        service_hint=state.get("service_hint") or "unknown",
+        environment=state.get("environment", "unknown"),
+        runbook_context=_format_runbook_context(state.get("retrieved_docs", [])),
+        tool_context=_format_tool_context(state.get("tool_results", {})),
+    )
+
+    model = get_chat_model("responder")
+    final_response = ""
+    for chunk in model.stream(messages):
+        content = chunk.content
+        if content:
+            print(content, end="", flush=True)
+            final_response += content
+    print()
+
+    return {"final_response": final_response, "response_streamed": True}
