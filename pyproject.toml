@@ -20,6 +20,9 @@ dependencies = [
     "typer>=0.26.8",
 ]
 
+[project.scripts]
+triage = "app.cli:app"
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
