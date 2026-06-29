@@ -1,0 +1,26 @@
+---
+description: Python style and tooling conventions
+globs: **/*.py
+alwaysApply: false
+---
+
+# Python Style
+
+## Tooling
+- Use `uv` for dependency management and running (`uv add`, `uv run`).
+- Target Python 3.11+. Declare deps in `pyproject.toml`, not ad-hoc `pip install`.
+
+## Types
+- Full type hints on functions and key variables. Prefer `Literal` over loose `str`.
+
+## Comments
+- No narration comments ("# loop over items", "# return result").
+- Comment only non-obvious intent, tradeoffs, or constraints the code can't convey.
+
+## Determinism
+- Mocked tools read from fixtures and return deterministic output so evals are stable.
+- LLM temperature is 0 for classification; keep response generation low and explicit.
+
+## Tests
+- Pure logic (redaction regex, risk policy, tool selection, eval scoring) must be unit
+  tested without network or LLM calls.

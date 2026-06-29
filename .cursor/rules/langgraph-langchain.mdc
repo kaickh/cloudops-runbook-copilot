@@ -1,0 +1,36 @@
+---
+description: LangGraph, LangChain, and LangSmith conventions for the agent app
+globs: cloudops-runbook-copilot/app/**/*.py
+alwaysApply: false
+---
+
+# LangGraph / LangChain / LangSmith Conventions
+
+## State
+- `IncidentState` (a `TypedDict`) is the single source of truth. All cross-node data
+  flows through it — no hidden globals or side channels.
+- Keep `IncidentState` in `app/state.py`. Use `total=False` and precise `Literal` types.
+
+## Nodes
+- A node is a pure-ish function `(state: IncidentState) -> IncidentState`.
+- A node should only add/update the fields it owns. Keep nodes small and single-purpose.
+- One node per file under `app/nodes/` (redact, classify, retrieve, tools, risk, respond).
+
+## Control flow
+- Build the graph in `app/graph.py` with explicit `add_node` / `add_edge`.
+- Use `add_conditional_edges` after `assess_risk` for the human-approval decision.
+- Routing functions return a stable string key; keep routing logic rule-based.
+
+## LangChain
+- Use LangChain for all model calls, tools (`@tool`), and RAG (loaders, splitters,
+  embeddings, vector store, retriever).
+- Centralize model construction in `app/models.py` (provider abstraction).
+
+## LLM discipline
+- Use structured outputs for classification (Pydantic / `with_structured_output`).
+- Do NOT request hidden chain-of-thought. Ask only for a short `reasoning_summary`.
+- Cheap deterministic model for classification; stronger model for the final response.
+
+## LangSmith
+- Every `graph.invoke` passes `config` with `metadata` (app, environment, service_hint,
+  assignment) and `tags` (e.g. `take-home`, `langgraph`, `incident-triage`).

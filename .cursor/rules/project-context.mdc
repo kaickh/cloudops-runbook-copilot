@@ -1,0 +1,36 @@
+---
+description: Core product context and non-negotiables for the CloudOps incident triage copilot
+alwaysApply: true
+---
+
+# CloudOps Runbook Copilot — Project Context
+
+A bounded agentic app that helps CloudOps/SRE engineers triage production incidents.
+It classifies an incident, redacts sensitive text, retrieves runbook context via RAG,
+calls mocked operational tools, decides whether human approval is needed, and produces a
+grounded, structured triage summary. Built as a take-home to show senior engineering taste.
+
+## This is NOT a generic chatbot
+It is a bounded, auditable workflow. Every recommendation must be grounded in retrieved
+runbooks and tool evidence, not model memory.
+
+## Non-negotiables
+- **Redact before the LLM**: sensitive data (emails, tokens, keys, DB URLs) is masked
+  before any text reaches a model call. No secrets ever appear in responses.
+- **Never claim real execution**: the agent must never say it rolled back, scaled, or
+  changed anything in production. It recommends; humans (and real systems) act.
+- **Human-approval gate**: risky actions (SEV-1, prod, rollback, payments/auth/security,
+  low confidence) route to an escalation-safe response, not a direct fix.
+- **Deterministic where it aids trust**: tool selection and risk policy are rule-based and
+  inspectable. Predictability matters more than cleverness in incident response.
+- **Mocked tools are intentional**: external systems are stubbed with deterministic
+  fixtures so evals are stable and the focus stays on agent design.
+
+## Review lens (optimize for these)
+- **Taste**: something we'd be proud to demo.
+- **Clarity**: the graph and state are easy to follow.
+- **Craft**: decisions and tradeoffs are explained.
+- **Vibes**: curiosity, creativity, a little fun.
+
+## Build sequence
+Staged plans live in `docs/plans/`. Follow them in order (00 overview, then 01–07).
