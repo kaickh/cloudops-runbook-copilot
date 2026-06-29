@@ -1,0 +1,44 @@
+{
+  "checkout-api": {
+    "prod": {
+      "database": "healthy",
+      "redis": "healthy",
+      "payment_gateway": "degraded",
+      "notes": "Payment gateway elevated latency affecting checkout completion"
+    },
+    "default": {
+      "database": "healthy",
+      "redis": "healthy",
+      "payment_gateway": "healthy",
+      "notes": ""
+    }
+  },
+  "payments-api": {
+    "prod": {
+      "database": "healthy",
+      "redis": "degraded",
+      "payment_gateway": "degraded",
+      "notes": "Redis connection pool near capacity; payment gateway timeouts observed"
+    },
+    "default": {
+      "database": "healthy",
+      "redis": "healthy",
+      "payment_gateway": "healthy",
+      "notes": ""
+    }
+  },
+  "default": {
+    "prod": {
+      "database": "healthy",
+      "redis": "healthy",
+      "payment_gateway": "healthy",
+      "notes": ""
+    },
+    "default": {
+      "database": "healthy",
+      "redis": "healthy",
+      "payment_gateway": "healthy",
+      "notes": ""
+    }
+  }
+}

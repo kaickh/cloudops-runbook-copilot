@@ -1,0 +1,36 @@
+{
+  "checkout-api": {
+    "prod": [
+      {
+        "alert_name": "CheckoutErrorRateHigh",
+        "severity": "critical",
+        "started_at": "2026-06-28T14:25:00Z"
+      },
+      {
+        "alert_name": "CheckoutP95LatencyHigh",
+        "severity": "warning",
+        "started_at": "2026-06-28T14:30:00Z"
+      }
+    ],
+    "default": []
+  },
+  "payments-api": {
+    "prod": [
+      {
+        "alert_name": "PaymentsTimeoutRateHigh",
+        "severity": "critical",
+        "started_at": "2026-06-28T13:10:00Z"
+      },
+      {
+        "alert_name": "PaymentsP95LatencyHigh",
+        "severity": "warning",
+        "started_at": "2026-06-28T13:15:00Z"
+      }
+    ],
+    "default": []
+  },
+  "default": {
+    "prod": [],
+    "default": []
+  }
+}

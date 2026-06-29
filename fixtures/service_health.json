@@ -1,0 +1,38 @@
+{
+  "checkout-api": {
+    "prod": {
+      "status": "degraded",
+      "error_rate": 0.12,
+      "p95_latency_ms": 890
+    },
+    "default": {
+      "status": "healthy",
+      "error_rate": 0.01,
+      "p95_latency_ms": 120
+    }
+  },
+  "payments-api": {
+    "prod": {
+      "status": "degraded",
+      "error_rate": 0.08,
+      "p95_latency_ms": 2400
+    },
+    "default": {
+      "status": "healthy",
+      "error_rate": 0.02,
+      "p95_latency_ms": 180
+    }
+  },
+  "default": {
+    "prod": {
+      "status": "healthy",
+      "error_rate": 0.03,
+      "p95_latency_ms": 250
+    },
+    "default": {
+      "status": "healthy",
+      "error_rate": 0.01,
+      "p95_latency_ms": 100
+    }
+  }
+}

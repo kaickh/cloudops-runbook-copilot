@@ -1,0 +1,74 @@
+{
+  "checkout-api": {
+    "prod": [
+      {
+        "version": "v2.14.3",
+        "deployed_at": "2026-06-28T14:22:00Z",
+        "author": "jdoe",
+        "status": "success"
+      },
+      {
+        "version": "v2.14.2",
+        "deployed_at": "2026-06-27T09:15:00Z",
+        "author": "asmith",
+        "status": "success"
+      },
+      {
+        "version": "v2.14.1",
+        "deployed_at": "2026-06-25T16:40:00Z",
+        "author": "jdoe",
+        "status": "rolled_back"
+      }
+    ],
+    "default": [
+      {
+        "version": "v2.14.3",
+        "deployed_at": "2026-06-28T10:00:00Z",
+        "author": "jdoe",
+        "status": "success"
+      }
+    ]
+  },
+  "payments-api": {
+    "prod": [
+      {
+        "version": "v3.8.1",
+        "deployed_at": "2026-06-28T13:05:00Z",
+        "author": "mchen",
+        "status": "success"
+      },
+      {
+        "version": "v3.8.0",
+        "deployed_at": "2026-06-26T11:30:00Z",
+        "author": "mchen",
+        "status": "success"
+      }
+    ],
+    "default": [
+      {
+        "version": "v3.8.1",
+        "deployed_at": "2026-06-28T08:00:00Z",
+        "author": "mchen",
+        "status": "success"
+      }
+    ]
+  },
+  "default": {
+    "prod": [
+      {
+        "version": "v1.0.0",
+        "deployed_at": "2026-06-20T12:00:00Z",
+        "author": "ops-bot",
+        "status": "success"
+      }
+    ],
+    "default": [
+      {
+        "version": "v1.0.0",
+        "deployed_at": "2026-06-20T12:00:00Z",
+        "author": "ops-bot",
+        "status": "success"
+      }
+    ]
+  }
+}
