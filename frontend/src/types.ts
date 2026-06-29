@@ -15,6 +15,7 @@ export interface TriageRequest {
 export interface Source {
   title: string;
   source: string;
+  source_type?: string;
 }
 
 export interface TriageResult {
@@ -28,6 +29,59 @@ export interface TriageResult {
   selected_tools: string[];
   final_response: string;
   sources: Source[];
+  kb_coverage: number;
+  kb_coverage_weak: boolean;
+  used_research_notes: boolean;
+  note_sources: Source[];
+  suggested_research_question: string;
+}
+
+export interface ResearchSource {
+  title: string;
+  url: string;
+}
+
+export interface ResearchResult {
+  question: string;
+  report: string;
+  sources: ResearchSource[];
+  iterations: number;
+  sub_queries: string[];
+}
+
+export type ResearchStage =
+  | "plan"
+  | "search"
+  | "read"
+  | "reflect"
+  | "synthesize";
+
+export interface ResearchTraceEvent {
+  stage: ResearchStage;
+  iteration?: number;
+  queries?: string[];
+  results_count?: number;
+  sources?: ResearchSource[];
+  is_sufficient?: boolean;
+  gaps?: string[];
+}
+
+export interface RunbookMeta {
+  slug: string;
+  title: string;
+  origin: string;
+  source_type: string;
+  bytes: number;
+  modified_at: string;
+  generated_by?: string | null;
+  created_at?: string | null;
+  origin_urls?: string | null;
+  question?: string | null;
+  status?: string | null;
+}
+
+export interface ResearchNoteDetail extends RunbookMeta {
+  content: string;
 }
 
 export interface HistoryEntry {

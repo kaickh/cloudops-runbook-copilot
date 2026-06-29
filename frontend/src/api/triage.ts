@@ -95,6 +95,8 @@ export async function streamTriage(
         } else if (parsed.event === "done") {
           const result = JSON.parse(parsed.data) as TriageResult;
           onDone(result);
+        } else if (parsed.event === "error") {
+          onError(new Error(JSON.parse(parsed.data) as string));
         }
       }
     }

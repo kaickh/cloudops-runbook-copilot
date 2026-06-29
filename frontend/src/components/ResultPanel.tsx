@@ -1,4 +1,4 @@
-import { FileText, Wrench } from "lucide-react";
+import { Database, FileText, Search, Wrench } from "lucide-react";
 import type { TriageResult } from "../types";
 import { ApprovalBanner } from "./ApprovalBanner";
 import { RiskBadge } from "./RiskBadge";
@@ -9,6 +9,7 @@ interface ResultPanelProps {
   result: TriageResult | null;
   responseText: string;
   isStreaming: boolean;
+  onResearch?: (question: string) => void;
 }
 
 function basename(path: string): string {
@@ -25,12 +26,50 @@ export function ResultPanel({
   result,
   responseText,
   isStreaming,
+  onResearch,
 }: ResultPanelProps) {
   const showStructured = result && !isStreaming;
 
   return (
     <div className="space-y-4">
       {showStructured && result.human_approval_required && <ApprovalBanner />}
+
+      {showStructured && result.kb_coverage_weak && (
+        <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 dark:border-amber-900 dark:bg-amber-950/30">
+          <div className="flex items-start gap-2">
+            <Search className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+            <div className="flex-1">
+              <p className="text-sm font-medium text-amber-900 dark:text-amber-200">
+                Thin runbook coverage for this incident
+                <span className="ml-2 font-mono text-xs font-normal opacity-70">
+                  match {(result.kb_coverage * 100).toFixed(0)}%
+                </span>
+              </p>
+              <p className="mt-1 text-xs text-amber-800 dark:text-amber-300/80">
+                Our trusted runbooks may not cover this well. Run the deep
+                research agent to gather external evidence.
+              </p>
+              {onResearch && (
+                <button
+                  type="button"
+                  onClick={() => onResearch(result.suggested_research_question)}
+                  className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-amber-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm transition hover:bg-amber-700"
+                >
+                  <Search className="h-3.5 w-3.5" />
+                  Run deep research on this
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showStructured && result.used_research_notes && (
+        <div className="rounded-lg border border-violet-200 bg-violet-50 px-4 py-2.5 text-xs text-violet-900 dark:border-violet-900 dark:bg-violet-950/30 dark:text-violet-200">
+          This triage referenced <strong>unverified AI research notes</strong>{" "}
+          as supplementary context. Treat note-derived points as unconfirmed.
+        </div>
+      )}
 
       {showStructured && (
         <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
@@ -91,6 +130,28 @@ export function ResultPanel({
                   >
                     <span className="font-medium">{source.title}</span>
                     <span className="ml-2 font-mono text-xs text-slate-500">
+                      {basename(source.source)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {result.note_sources && result.note_sources.length > 0 && (
+            <div className="mt-4">
+              <div className="mb-2 flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-violet-500">
+                <Database className="h-3.5 w-3.5" />
+                Research notes (unverified)
+              </div>
+              <ul className="space-y-1">
+                {result.note_sources.map((source) => (
+                  <li
+                    key={`${source.title}-${source.source}`}
+                    className="text-sm text-violet-700 dark:text-violet-300"
+                  >
+                    <span className="font-medium">{source.title}</span>
+                    <span className="ml-2 font-mono text-xs text-violet-500">
                       {basename(source.source)}
                     </span>
                   </li>
