@@ -7,14 +7,96 @@ Two complementary LangGraphs over a **trust-tiered** knowledge base for CloudOps
 
 The two are connected by a **governed knowledge flywheel**: research output is saved as a **provenance-tagged DRAFT research note** in a *separate* collection (clearly "AI-generated / unverified"). It never auto-enters the trusted corpus — a **human reviews, edits, and promotes** it into a trusted runbook. This extends the app's human-approval ethos from risky *actions* to *knowledge curation*, so the copilot never confidently grounds a SEV-1 on unvetted web text.
 
-## Quickstart
+## Technology stack
+
+| Layer | Technology | Role |
+| --- | --- | --- |
+| **Orchestration** | [LangGraph](https://langchain-ai.github.io/langgraph/) | Both graphs: a bounded triage DAG and a cyclic research loop with typed state |
+| **LLM framework** | [LangChain](https://python.langchain.com/) | Provider-agnostic chat models + embeddings via `init_chat_model` / `init_embeddings`, prompt templates, structured output |
+| **Models (default)** | OpenAI `gpt-4o` (responder), `gpt-4o-mini` (classifier), `text-embedding-3-small` | Generation, classification, embeddings — swappable to Anthropic/Gemini by env var |
+| **Vector store** | [Chroma](https://www.trychroma.com/) (persistent) | Two physically separate collections for the trust tiers |
+| **Retrieval** | BM25 (`rank-bm25`) + dense, fused with **RRF** (`EnsembleRetriever`), reranked by **FlashRank** cross-encoder | Hybrid search that catches exact ops tokens *and* paraphrases |
+| **Chunking** | LangChain `MarkdownHeaderTextSplitter` + `RecursiveCharacterTextSplitter` | Section-aware chunks with human-readable citation paths |
+| **Web research** | [Tavily](https://tavily.com/) (`langchain-tavily`) | Search + content extraction for the deep-research agent |
+| **API** | [FastAPI](https://fastapi.tiangolo.com/) + Uvicorn | REST + **SSE-over-POST** streaming, typed Pydantic request/response models |
+| **CLI** | [Typer](https://typer.tiangolo.com/) | `triage` / `research` commands that stream to the terminal |
+| **Frontend** | [Vite](https://vite.dev/) + React + TypeScript + [Tailwind](https://tailwindcss.com/) | Three-tab UI: Triage, Research, Knowledge base |
+| **Observability** | [LangSmith](https://smith.langchain.com/) (optional) | Traced runs with consistent tags/metadata |
+| **Tooling** | [uv](https://docs.astral.sh/uv/) (Python 3.11+), pytest, Docker / Compose | Dependency management, 71 offline tests, containerized deploy |
+
+## Getting started
+
+A complete clone-to-running guide. There are two paths: **local dev** (backend + optional web UI)
+or **Docker** (backend only, one command).
+
+### Prerequisites
+
+| Tool | Version | Used for | Install |
+| --- | --- | --- | --- |
+| [uv](https://docs.astral.sh/uv/) | latest | Python deps + running the backend | `curl -LsSf https://astral.sh/uv/install.sh \| sh` |
+| Python | 3.11+ | runtime (uv can install it for you) | via uv or your package manager |
+| Node.js | 18+ | the web UI (optional — CLI/API work without it) | [nodejs.org](https://nodejs.org/) |
+| Docker | latest | the containerized path (optional) | [docker.com](https://www.docker.com/) |
+
+**API keys** (put them in `.env`, see next step):
+
+- `OPENAI_API_KEY` — **required** for triage and classification ([platform.openai.com](https://platform.openai.com/api-keys)).
+- `TAVILY_API_KEY` — required only for the **Deep Research** agent ([tavily.com](https://tavily.com/), free tier available).
+- `LANGCHAIN_API_KEY` — optional, only for LangSmith tracing ([smith.langchain.com](https://smith.langchain.com/)).
+
+### 1. Clone and configure
 
 ```bash
-cp .env.example .env   # add OPENAI_API_KEY (+ TAVILY_API_KEY for research, optional LangSmith)
-make install
-make ingest
-make triage INCIDENT="Payments API timing out after deploy, error rate 12%, connection pool exhaustion"
+git clone <your-repo-url> && cd cloudops-runbook-copilot
+cp .env.example .env        # then edit .env and paste in your OPENAI_API_KEY (+ TAVILY_API_KEY)
+```
+
+### 2. Backend (CLI + API)
+
+```bash
+make install                # uv sync — installs Python deps into a local .venv
+make ingest                 # build the Chroma vector store from kb/runbooks (re-run if you change models)
+
+# Try it from the CLI (streams a markdown triage report):
+make triage INCIDENT="Payments API timing out after deploy, error rate 12%, connection pool exhaustion" ENVIRONMENT=prod
 make research QUESTION="What causes AWS ALB 504 errors and how do you mitigate them?"
+
+# Or run the HTTP API (http://localhost:8000):
+make api
+```
+
+Sanity-check the API in another terminal: `curl -s http://localhost:8000/health` → `{"status":"ok"}`.
+
+### 3. Frontend (optional web UI)
+
+The UI is a separate Vite app and needs its own dependency install first.
+
+```bash
+cd frontend
+npm install                 # first time only — make frontend does NOT do this for you
+cd ..
+
+make api                    # terminal 1 — backend on :8000 (leave running)
+make frontend               # terminal 2 — UI on http://localhost:5173 (proxies to :8000)
+```
+
+Open `http://localhost:5173`. The header shows an "API online" pill when the backend is reachable.
+
+### Fastest path: Docker (backend only)
+
+```bash
+cp .env.example .env        # add your keys
+docker compose up --build   # API on http://localhost:8000, with persistent volumes
+```
+
+Then drive it via `curl` (see [API](#api)) or point the frontend at it. The container seeds the
+vector store on first boot only if empty.
+
+### Verify your setup
+
+```bash
+make test                   # 71 offline, fully-mocked tests — no API key needed
+make evals                  # end-to-end triage evals (requires OPENAI_API_KEY)
 ```
 
 ## Model provider
@@ -130,6 +212,7 @@ Requires `TAVILY_API_KEY`. Bounded by `MAX_RESEARCH_ITERATIONS` (default 3) plus
 Web UI in `frontend/` (Vite + React + TypeScript + Tailwind):
 
 ```bash
+cd frontend && npm install && cd ..   # first time only
 make api        # terminal 1 — backend on :8000
 make frontend   # terminal 2 — UI on :5173
 ```
@@ -162,6 +245,29 @@ make triage INCIDENT="Checkout API 5xx after deploy" ENVIRONMENT=prod
 Streams a markdown triage report with sections: Summary, Severity, Likely Cause, Evidence, Recommended Steps, Human Approval Required (when high risk), Escalation, Sources.
 
 ## Architecture
+
+### Repository layout
+
+```
+app/
+  graph.py            # Triage DAG: redact -> classify -> retrieve -> tools -> risk -> respond
+  runner.py           # Triage invoke/stream helpers + result shaping
+  state.py            # Typed IncidentState (TypedDict)
+  config.py           # Env-driven Settings + LangSmith run config
+  models.py           # Provider-agnostic chat models (init_chat_model)
+  prompts.py          # Classifier + responder/escalation prompts
+  nodes/              # One file per graph node (redact, classify, retrieve, tools, risk, respond)
+  rag/                # vectorstore, ingest (chunking), retriever (hybrid), rerank, runbooks (KB governance)
+  research/           # Deep-research subgraph: graph, nodes, state, prompts, tools (Tavily), runner
+  tools/cloudops.py   # Mocked telemetry tools + service resolution over fixtures
+  evals/              # Triage + research eval runners and scoring
+  api.py              # FastAPI app: triage, research, and KB-governance endpoints
+  cli.py              # Typer CLI
+kb/                   # Trust tiers on disk: runbooks (seed), promoted, research_notes
+fixtures/             # Mocked service health / deployments / alerts / dependencies
+frontend/             # Vite + React + TS + Tailwind UI
+tests/                # 71 offline, fully-mocked unit + API tests
+```
 
 ### Triage Copilot (bounded DAG)
 
