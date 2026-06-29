@@ -51,7 +51,7 @@ def _mark(passed: bool) -> str:
 def print_report(rows: list[dict]) -> None:
     header = (
         f"{'id':<28} {'type':^6} {'sev':^6} {'appr':^6} "
-        f"{'tools':^6} {'keywords':>10}"
+        f"{'tools':^6} {'kw':>6} {'rag_hit':>8} {'mrr':>6}"
     )
     print(header)
     print("-" * len(header))
@@ -62,6 +62,8 @@ def print_report(rows: list[dict]) -> None:
         "approval_match": 0,
         "tools_match": 0,
         "keyword_coverage": 0.0,
+        "retrieval_hit_rate": 0.0,
+        "reciprocal_rank": 0.0,
     }
 
     for row in rows:
@@ -72,6 +74,8 @@ def print_report(rows: list[dict]) -> None:
         totals["approval_match"] += int(scores["approval_match"])
         totals["tools_match"] += int(scores["tools_match"])
         totals["keyword_coverage"] += scores["keyword_coverage"]
+        totals["retrieval_hit_rate"] += scores["retrieval_hit_rate"]
+        totals["reciprocal_rank"] += scores["reciprocal_rank"]
 
         print(
             f"{case['id']:<28} "
@@ -79,20 +83,21 @@ def print_report(rows: list[dict]) -> None:
             f"{_mark(scores['severity_match']):^6} "
             f"{_mark(scores['approval_match']):^6} "
             f"{_mark(scores['tools_match']):^6} "
-            f"{scores['keyword_coverage']:>9.0%}"
+            f"{scores['keyword_coverage']:>5.0%} "
+            f"{scores['retrieval_hit_rate']:>7.0%} "
+            f"{scores['reciprocal_rank']:>6.2f}"
         )
 
     count = len(rows)
     print()
     print("Aggregate:")
-    print(f"  incident_type_match: {totals['incident_type_match']}/{count}")
-    print(f"  severity_match:      {totals['severity_match']}/{count}")
-    print(f"  approval_match:      {totals['approval_match']}/{count}")
-    print(f"  tools_match:         {totals['tools_match']}/{count}")
-    print(
-        f"  mean keyword_coverage: "
-        f"{totals['keyword_coverage'] / count:.0%}"
-    )
+    print(f"  incident_type_match:   {totals['incident_type_match']}/{count}")
+    print(f"  severity_match:        {totals['severity_match']}/{count}")
+    print(f"  approval_match:        {totals['approval_match']}/{count}")
+    print(f"  tools_match:           {totals['tools_match']}/{count}")
+    print(f"  mean keyword_coverage: {totals['keyword_coverage'] / count:.0%}")
+    print(f"  mean retrieval_hit:    {totals['retrieval_hit_rate'] / count:.0%}")
+    print(f"  mean MRR:              {totals['reciprocal_rank'] / count:.2f}")
 
 
 def main() -> None:

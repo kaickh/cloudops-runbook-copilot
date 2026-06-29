@@ -1,0 +1,3 @@
+{"id": "alb-504", "question": "What causes AWS ALB 504 gateway timeout errors and how do you mitigate them?", "min_sources": 2, "expected_terms": ["timeout", "backend"]}
+{"id": "redis-failover", "question": "What causes Redis replica failover storms and how do you stabilize a cluster during one?", "min_sources": 2, "expected_terms": ["failover", "replica"]}
+{"id": "k8s-oomkilled", "question": "How do you diagnose and remediate Kubernetes pods being OOMKilled in production?", "min_sources": 2, "expected_terms": ["memory", "limit"]}
