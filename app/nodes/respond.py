@@ -53,11 +53,9 @@ def generate_standard_response(state: IncidentState) -> IncidentState:
     for chunk in model.stream(messages):
         content = chunk.content
         if content:
-            print(content, end="", flush=True)
             final_response += content
-    print()
 
-    return {"final_response": final_response, "response_streamed": True}
+    return {"final_response": final_response}
 
 
 def generate_escalation_safe_response(state: IncidentState) -> IncidentState:
@@ -79,8 +77,6 @@ def generate_escalation_safe_response(state: IncidentState) -> IncidentState:
     for chunk in model.stream(messages):
         content = chunk.content
         if content:
-            print(content, end="", flush=True)
             final_response += content
-    print()
 
-    return {"final_response": final_response, "response_streamed": True}
+    return {"final_response": final_response}
