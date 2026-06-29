@@ -16,6 +16,10 @@ COPY evals ./evals
 
 RUN uv sync --no-dev
 
+# Pre-pull the FlashRank cross-encoder so the first request doesn't pay the
+# model download cost (best-effort; reranking degrades gracefully if absent).
+RUN uv run python -c "from app.rag.rerank import get_reranker; get_reranker()" || true
+
 COPY docker-entrypoint.sh /docker-entrypoint.sh
 RUN chmod +x /docker-entrypoint.sh
 
