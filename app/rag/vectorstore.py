@@ -1,11 +1,15 @@
+from langchain.embeddings import init_embeddings
 from langchain_chroma import Chroma
-from langchain_openai import OpenAIEmbeddings
+from langchain_core.embeddings import Embeddings
 
 from app.config import settings
 
 
-def get_embeddings() -> OpenAIEmbeddings:
-    return OpenAIEmbeddings(model=settings.embedding_model)
+def get_embeddings() -> Embeddings:
+    return init_embeddings(
+        settings.embedding_model,
+        provider=settings.embedding_provider,
+    )
 
 
 def get_vectorstore() -> Chroma:

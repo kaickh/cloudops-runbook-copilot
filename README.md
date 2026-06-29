@@ -11,6 +11,32 @@ make ingest
 make triage INCIDENT="Payments API timing out after deploy, error rate 12%, connection pool exhaustion"
 ```
 
+## Model provider
+
+The app is provider-agnostic: chat models and embeddings are constructed through LangChain's `init_chat_model` / `init_embeddings` ([app/models.py](app/models.py), [app/rag/vectorstore.py](app/rag/vectorstore.py)), driven entirely by environment variables. OpenAI is the default and the only provider installed out of the box.
+
+To use a different provider, install its extra, set the provider + model names, and supply that provider's API key:
+
+```bash
+# Anthropic
+uv sync --extra anthropic
+# in .env:
+#   LLM_PROVIDER=anthropic
+#   CLASSIFIER_MODEL=claude-3-5-haiku-latest
+#   RESPONDER_MODEL=claude-3-5-sonnet-latest
+#   ANTHROPIC_API_KEY=...
+
+# Google Gemini
+uv sync --extra google
+# in .env:
+#   LLM_PROVIDER=google_genai
+#   CLASSIFIER_MODEL=gemini-2.0-flash
+#   RESPONDER_MODEL=gemini-2.0-flash
+#   GOOGLE_API_KEY=...
+```
+
+Embeddings can be pointed at a different provider independently via `EMBEDDING_PROVIDER` / `EMBEDDING_MODEL`. Note that changing the embedding model requires re-running `make ingest` to rebuild the vector store. `LLM_PROVIDER` ids are LangChain provider names (`openai`, `anthropic`, `google_genai`, etc.); any provider supporting structured output and streaming works.
+
 ## API
 
 Start the server:

@@ -10,9 +10,26 @@ ROOT = Path(__file__).resolve().parent.parent
 
 @dataclass(frozen=True)
 class Settings:
-    classifier_model: str = "gpt-4o-mini"
-    responder_model: str = "gpt-4o"
-    embedding_model: str = "text-embedding-3-small"
+    # Provider-agnostic model selection. `*_provider` values are LangChain
+    # provider ids (e.g. "openai", "anthropic", "google_genai"); model names are
+    # provider-specific. Override any of these via environment variables to swap
+    # providers without code changes (the matching langchain-<provider> package
+    # and credentials must be installed/configured).
+    llm_provider: str = field(
+        default_factory=lambda: os.getenv("LLM_PROVIDER", "openai")
+    )
+    classifier_model: str = field(
+        default_factory=lambda: os.getenv("CLASSIFIER_MODEL", "gpt-4o-mini")
+    )
+    responder_model: str = field(
+        default_factory=lambda: os.getenv("RESPONDER_MODEL", "gpt-4o")
+    )
+    embedding_provider: str = field(
+        default_factory=lambda: os.getenv("EMBEDDING_PROVIDER", "openai")
+    )
+    embedding_model: str = field(
+        default_factory=lambda: os.getenv("EMBEDDING_MODEL", "text-embedding-3-small")
+    )
     runbooks_dir: Path = ROOT / "kb" / "runbooks"
     fixtures_dir: Path = ROOT / "fixtures"
     vectorstore_dir: Path = ROOT / ".chroma"
