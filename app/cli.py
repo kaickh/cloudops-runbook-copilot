@@ -1,5 +1,6 @@
 import typer
 
+from app.config import build_run_config
 from app.graph import build_graph
 from app.state import IncidentState
 
@@ -22,7 +23,10 @@ def triage(
         "service_hint": service_hint,
         "environment": environment,
     }
-    result = build_graph().invoke(state)
+    result = build_graph().invoke(
+        state,
+        config=build_run_config(environment, service_hint),
+    )
     if not result.get("response_streamed"):
         typer.echo(result.get("final_response", "(no response)"))
 

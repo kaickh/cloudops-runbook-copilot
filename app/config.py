@@ -25,3 +25,21 @@ class Settings:
 
 
 settings = Settings()
+
+
+def build_run_config(
+    environment: str,
+    service_hint: str | None = None,
+    **extra_metadata: str,
+) -> dict:
+    metadata = {
+        "app": "cloudops-runbook-copilot",
+        "environment": environment,
+        "service_hint": service_hint,
+        "assignment": "agent-engineer-take-home",
+        **extra_metadata,
+    }
+    return {
+        "metadata": metadata,
+        "tags": ["take-home", "langgraph", "incident-triage"],
+    }
