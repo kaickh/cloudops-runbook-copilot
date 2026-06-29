@@ -18,6 +18,8 @@ class IncidentState(TypedDict, total=False):
     incident_text: str
     redacted_text: str
     service_hint: Optional[str]
+    service_resolved: bool
+    resolved_service: Optional[str]
     environment: Environment
     incident_type: Optional[IncidentType]
     severity: Optional[Severity]

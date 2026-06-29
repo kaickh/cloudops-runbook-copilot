@@ -1,4 +1,5 @@
 import json
+import re
 from functools import lru_cache
 from typing import Any
 
@@ -24,6 +25,38 @@ def _load_fixture(name: str) -> dict[str, Any]:
 def _lookup(data: dict[str, Any], service: str, env: str) -> Any:
     service_data = data.get(service) or data["default"]
     return service_data.get(env) or service_data["default"]
+
+
+def known_services() -> frozenset[str]:
+    data = _load_fixture("service_health")
+    return frozenset(key for key in data if key != "default")
+
+
+def _slugify(name: str) -> str:
+    slug = name.lower().strip()
+    slug = re.sub(r"[\s_]+", "-", slug)
+    slug = re.sub(r"[^a-z0-9-]", "", slug)
+    slug = re.sub(r"-+", "-", slug).strip("-")
+    return slug
+
+
+def resolve_service(name: str | None) -> str | None:
+    if not name:
+        return None
+
+    slug = _slugify(name)
+    if not slug:
+        return None
+
+    catalog = known_services()
+    if slug in catalog:
+        return slug
+
+    with_api = f"{slug}-api"
+    if with_api in catalog:
+        return with_api
+
+    return None
 
 
 @tool

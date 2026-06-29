@@ -17,13 +17,21 @@ def _format_runbook_context(docs: list[dict]) -> str:
     return "\n\n".join(sections)
 
 
-def _format_tool_context(tool_results: dict) -> str:
+def _format_tool_context(tool_results: dict, *, resolved: bool = True) -> str:
     if not tool_results:
         return "No tool results available."
-    return "\n\n".join(
+
+    parts: list[str] = []
+    if not resolved:
+        parts.append(
+            "NOTE: Telemetry below is generic/default because no known service could be "
+            "resolved. Do NOT treat it as confirmed service-specific evidence."
+        )
+    parts.extend(
         f"**{name}**:\n```json\n{json.dumps(result, indent=2)}\n```"
         for name, result in tool_results.items()
     )
+    return "\n\n".join(parts)
 
 
 def generate_standard_response(state: IncidentState) -> IncidentState:
@@ -34,7 +42,10 @@ def generate_standard_response(state: IncidentState) -> IncidentState:
         service_hint=state.get("service_hint") or "unknown",
         environment=state.get("environment", "unknown"),
         runbook_context=_format_runbook_context(state.get("retrieved_docs", [])),
-        tool_context=_format_tool_context(state.get("tool_results", {})),
+        tool_context=_format_tool_context(
+            state.get("tool_results", {}),
+            resolved=state.get("service_resolved", True),
+        ),
     )
 
     model = get_chat_model("responder")
@@ -57,7 +68,10 @@ def generate_escalation_safe_response(state: IncidentState) -> IncidentState:
         service_hint=state.get("service_hint") or "unknown",
         environment=state.get("environment", "unknown"),
         runbook_context=_format_runbook_context(state.get("retrieved_docs", [])),
-        tool_context=_format_tool_context(state.get("tool_results", {})),
+        tool_context=_format_tool_context(
+            state.get("tool_results", {}),
+            resolved=state.get("service_resolved", True),
+        ),
     )
 
     model = get_chat_model("responder")

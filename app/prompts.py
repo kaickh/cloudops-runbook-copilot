@@ -47,7 +47,10 @@ Rules:
 - Cite runbook titles and sources from the provided context only; do not invent runbooks.
 - Reference tool findings in the Evidence section where relevant.
 - Recommend actions — never claim a production change was executed or that you performed any action.
-- If evidence is insufficient, say so explicitly rather than speculating."""
+- If evidence is insufficient, say so explicitly rather than speculating.
+- If tool results include a NOTE that telemetry is generic/unresolved, flag the data gap in \
+Evidence, rely on runbooks and the incident description, and do not present placeholder \
+metrics as confirmed service-specific evidence."""
 
 _RESPONSE_HUMAN = """Classification:
 - incident_type: {incident_type}
@@ -87,6 +90,9 @@ Rules:
 - Reference tool findings in the Evidence section where relevant.
 - Recommend actions — never claim a production change was executed or that you performed any action.
 - If evidence is insufficient, say so explicitly rather than speculating.
+- If tool results include a NOTE that telemetry is generic/unresolved, flag the data gap in \
+Evidence, rely on runbooks and the incident description, and do not present placeholder \
+metrics as confirmed service-specific evidence.
 - In the Human Approval Required section, state that risky actions (e.g. rollback, failover, \
 schema/migration changes, production config changes) require incident commander approval before \
 execution."""
