@@ -23,7 +23,8 @@ def triage(
         "environment": environment,
     }
     result = build_graph().invoke(state)
-    typer.echo(result.get("final_response", "(no response)"))
+    if not result.get("response_streamed"):
+        typer.echo(result.get("final_response", "(no response)"))
 
 
 if __name__ == "__main__":

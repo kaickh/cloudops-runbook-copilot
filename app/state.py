@@ -28,4 +28,5 @@ class IncidentState(TypedDict, total=False):
     risk_level: Optional[RiskLevel]
     human_approval_required: bool
     final_response: str
+    response_streamed: bool
     trace_metadata: dict[str, Any]
