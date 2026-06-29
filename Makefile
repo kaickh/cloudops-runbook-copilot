@@ -1,4 +1,4 @@
-.PHONY: install sync ingest triage test evals api
+.PHONY: install sync ingest triage test evals api frontend
 
 install: sync
 
@@ -22,3 +22,6 @@ evals:
 
 api:
 	uv run uvicorn app.api:app --reload --port 8000
+
+frontend:
+	cd frontend && npm run dev

@@ -1,0 +1,56 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    @apply antialiased;
+  }
+
+  body {
+    @apply min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100;
+  }
+}
+
+@layer components {
+  .prose-triage h2 {
+    @apply mb-2 mt-6 text-lg font-semibold text-slate-900 first:mt-0 dark:text-slate-100;
+  }
+
+  .prose-triage h3 {
+    @apply mb-2 mt-4 text-base font-semibold text-slate-800 dark:text-slate-200;
+  }
+
+  .prose-triage p {
+    @apply mb-3 leading-relaxed text-slate-700 dark:text-slate-300;
+  }
+
+  .prose-triage ul,
+  .prose-triage ol {
+    @apply mb-3 ml-5 list-outside space-y-1 text-slate-700 dark:text-slate-300;
+  }
+
+  .prose-triage ul {
+    @apply list-disc;
+  }
+
+  .prose-triage ol {
+    @apply list-decimal;
+  }
+
+  .prose-triage li {
+    @apply leading-relaxed;
+  }
+
+  .prose-triage code {
+    @apply rounded bg-slate-100 px-1.5 py-0.5 font-mono text-sm text-slate-800 dark:bg-slate-800 dark:text-slate-200;
+  }
+
+  .prose-triage strong {
+    @apply font-semibold text-slate-900 dark:text-slate-100;
+  }
+
+  .prose-triage a {
+    @apply text-accent underline-offset-2 hover:underline;
+  }
+}

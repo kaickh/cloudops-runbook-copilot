@@ -61,6 +61,19 @@ const decoder = new TextDecoder();
 
 Set `ALLOWED_ORIGINS` (comma-separated) to restrict CORS in non-dev deployments. Default is `*`.
 
+## Frontend
+
+Web UI in `frontend/` (Vite + React + TypeScript + Tailwind):
+
+```bash
+make api        # terminal 1 — backend on :8000
+make frontend   # terminal 2 — UI on :5173
+```
+
+Features: incident form, example presets, live streaming markdown, severity/risk badges, approval banner, session history, light/dark theme.
+
+See [frontend/README.md](frontend/README.md) for details.
+
 ## Docker
 
 ```bash
