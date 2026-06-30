@@ -359,12 +359,52 @@ make research-evals  # deep-research evals (requires OPENAI_API_KEY + TAVILY_API
 
 Supervisor/parallel research sub-agents, contextual-retrieval embeddings, multi-tenant KB, auth/RBAC on promotion, and LangSmith dataset/CI eval gates — kept out to keep the demo sharp.
 
-## What I'd improve with more time
+## Productionization roadmap (what I'd add with more time)
 
-- Real Datadog/Dynatrace/PagerDuty integrations
-- RBAC + audit log on promotion (who promoted what, when)
-- LangSmith dataset-based evals with CI gates
-- Parallel research sub-agents (supervisor pattern) and contextual-retrieval embeddings
-- Multi-tenant service registry instead of fixture-derived catalog
+A short list of what would harden this from a sharp demo into a production service.
+Grouped by theme; the first two are the highest-leverage.
+
+### Robustness & scale
+
+- **Async, queue-backed Deep Research (Redis + worker).** Today `/research` runs the agent
+  *inline* in the request and streams over SSE — if the client disconnects, the run is lost, there
+  are no retries, and concurrent requests blast Tavily/OpenAI with no backpressure. Moving research
+  to a **Redis-brokered job queue** (e.g. Arq/RQ/Celery) with a worker process, a **Redis Stream**
+  as the trace/token event bus, and a result key per `job_id` makes runs **resumable across
+  disconnects, retryable, rate-limited, and horizontally scalable** — without changing the agent
+  graph itself. Triage stays synchronous (it's fast); research is the natural fit.
+- **Durable graph state (LangGraph checkpointer).** Back the graphs with a Redis/Postgres
+  checkpointer so a crash mid-run is **resumable** instead of restarting, and long research loops
+  can be paused/inspected.
+- **Caching + cost controls.** Cache Tavily results and embeddings (Redis), add per-route rate
+  limits and token budgets, and dedupe overlapping sub-queries across reflection rounds.
+
+### Safety, trust & governance
+
+- **Explicit AI-generated-content disclaimer.** Surface a persistent disclaimer on *all* model
+  output — triage summaries and research briefings alike — that it is AI-assisted, may be
+  incorrect, and is **not a substitute for on-call human judgment** or a trigger for autonomous
+  action. (Research notes already carry an "unverified" badge; this generalizes the stance to every
+  generated response, with an acknowledgement the operator can record.)
+- **AuthN/AuthZ + RBAC + audit log.** Real authentication, and role-gated promotion: restrict
+  *who* can promote a research note into the trusted tier, with an immutable audit trail (who
+  promoted what, when, from which sources).
+- **Real DLP redaction.** Replace regex masking with a proper PII/secret-detection engine
+  (e.g. Microsoft Presidio) and secrets management for provider keys.
+
+### Quality & evals
+
+- **LangSmith dataset-based evals with CI gates.** Promote the offline evals into versioned
+  LangSmith datasets and fail CI on regressions in classification accuracy, retrieval hit-rate/MRR,
+  and citation coverage.
+- **Persisted session history.** Triage history is currently in-memory in the browser; persist it
+  (per user/tenant) so investigations survive reloads and can be shared.
+
+### Integrations & breadth
+
+- **Real telemetry integrations** — Datadog/Dynatrace/PagerDuty in place of fixture JSON.
+- **Multi-tenant service registry** instead of a fixture-derived service catalog.
+- **Parallel research sub-agents (supervisor pattern)** and contextual-retrieval embeddings for
+  deeper, faster investigations.
 
 See [docs/demo.md](docs/demo.md) for a review-call walkthrough.

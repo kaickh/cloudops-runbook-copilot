@@ -221,3 +221,24 @@ docker compose up --build
 
 Persistent volumes for the vector store and writable KB tiers; non-destructive `seed_if_empty`
 on boot (seeds only if the trusted collection is empty) and the image pre-pulls the reranker model.
+
+## 13. What I'd add to productionize (talking points)
+
+"With more time" list — Full
+detail in the README's *Productionization roadmap*.
+
+- **Async, queue-backed Deep Research.** Research currently runs inline in the request and streams
+  over SSE, so a dropped connection loses the run and concurrent calls hammer Tavily/OpenAI. A
+  **Redis job queue + worker + Redis Stream event bus** makes runs resumable, retryable, and
+  rate-limited without touching the agent graph. (Triage stays synchronous — it's fast.)
+- **Explicit AI-generated-content disclaimer.** A persistent notice on *every* model output —
+  triage and research alike — that it's AI-assisted, may be wrong, and isn't a substitute for
+  on-call human judgment or a trigger for autonomous action. Generalizes the "unverified" badge
+  already on research notes to all generated responses.
+- **Durable graph state** via a LangGraph checkpointer (crash-resumable runs).
+- **AuthN/AuthZ + RBAC + audit log** on promotion — gate *who* can make AI content trusted, with an
+  immutable trail.
+- **Real DLP** (e.g. Presidio) in place of regex redaction, plus secrets management.
+- **LangSmith dataset evals with CI gates**; **persisted session history**; **real
+  Datadog/PagerDuty integrations**; **multi-tenant service registry**; **parallel research
+  sub-agents**.
