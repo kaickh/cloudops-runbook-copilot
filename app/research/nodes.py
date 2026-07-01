@@ -1,6 +1,7 @@
 from pydantic import BaseModel, Field
 
 from app.config import settings
+from app.guard import assess_input_safety, rejection_message
 from app.models import get_chat_model
 from app.research.prompts import PLAN_PROMPT, REFLECT_PROMPT, SYNTH_PROMPT
 from app.research.state import ResearchState
@@ -42,6 +43,24 @@ def _format_evidence(sources: list[dict]) -> str:
             f"[{index}] {source.get('title', 'Untitled')} - {source.get('url', '')}\n{content}"
         )
     return "\n\n".join(blocks)
+
+
+def validate_input(state: ResearchState) -> ResearchState:
+    """LLM-based safety check on the research question before any web calls."""
+    question = state.get("question", "")
+    context = state.get("incident_context")
+    combined = f"{question}\n\n{context}" if context else question
+    assessment = assess_input_safety(combined)
+    reason = "" if assessment.is_safe else f"{assessment.category}: {assessment.reason}"
+    return {"input_safe": assessment.is_safe, "input_rejection_reason": reason}
+
+
+def reject_input(state: ResearchState) -> ResearchState:
+    """Terminal node for flagged input: return a refusal, do no research."""
+    return {
+        "report": rejection_message(state.get("input_rejection_reason", "")),
+        "input_rejected": True,
+    }
 
 
 def plan_queries(state: ResearchState) -> ResearchState:

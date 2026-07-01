@@ -1,5 +1,6 @@
-import { Database, FileText, Search, Wrench } from "lucide-react";
+import { Database, FileText, Search, ShieldAlert, Wrench } from "lucide-react";
 import type { TriageResult } from "../types";
+import { AiDisclaimer } from "./AiDisclaimer";
 import { ApprovalBanner } from "./ApprovalBanner";
 import { RiskBadge } from "./RiskBadge";
 import { SeverityBadge } from "./SeverityBadge";
@@ -32,6 +33,23 @@ export function ResultPanel({
 
   return (
     <div className="space-y-4">
+      {showStructured && result.input_rejected && (
+        <div
+          role="alert"
+          className="flex gap-3 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-red-900 dark:border-red-800 dark:bg-red-950/40 dark:text-red-100"
+        >
+          <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-red-600 dark:text-red-400" />
+          <div>
+            <p className="font-semibold">Blocked by input safety check</p>
+            <p className="mt-1 text-sm text-red-900/90 dark:text-red-100/80">
+              This input was flagged as a possible prompt-injection or misuse
+              attempt and was not triaged. Re-submit a plain incident
+              description (symptoms, services, environment, timeline).
+            </p>
+          </div>
+        </div>
+      )}
+
       {showStructured && result.human_approval_required && <ApprovalBanner />}
 
       {showStructured && result.kb_coverage_weak && (
@@ -71,7 +89,7 @@ export function ResultPanel({
         </div>
       )}
 
-      {showStructured && (
+      {showStructured && !result.input_rejected && (
         <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-full bg-slate-100 px-2.5 py-1 text-sm font-medium capitalize text-slate-700 ring-1 ring-inset ring-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:ring-slate-700">
@@ -173,6 +191,8 @@ export function ResultPanel({
       {(responseText || isStreaming) && (
         <StreamingResponse content={responseText} isStreaming={isStreaming} />
       )}
+
+      {!isStreaming && responseText && !result?.input_rejected && <AiDisclaimer />}
     </div>
   );
 }

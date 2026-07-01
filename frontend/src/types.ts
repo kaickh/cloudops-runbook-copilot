@@ -34,6 +34,7 @@ export interface TriageResult {
   used_research_notes: boolean;
   note_sources: Source[];
   suggested_research_question: string;
+  input_rejected?: boolean;
 }
 
 export interface ResearchSource {
@@ -47,6 +48,7 @@ export interface ResearchResult {
   sources: ResearchSource[];
   iterations: number;
   sub_queries: string[];
+  input_rejected?: boolean;
 }
 
 export type ResearchStage =

@@ -22,7 +22,7 @@ The two are connected by a **governed knowledge flywheel**: research output is s
 | **CLI** | [Typer](https://typer.tiangolo.com/) | `triage` / `research` commands that stream to the terminal |
 | **Frontend** | [Vite](https://vite.dev/) + React + TypeScript + [Tailwind](https://tailwindcss.com/) | Three-tab UI: Triage, Research, Knowledge base |
 | **Observability** | [LangSmith](https://smith.langchain.com/) (optional) | Traced runs with consistent tags/metadata |
-| **Tooling** | [uv](https://docs.astral.sh/uv/) (Python 3.11+), pytest, Docker / Compose | Dependency management, 71 offline tests, containerized deploy |
+| **Tooling** | [uv](https://docs.astral.sh/uv/) (Python 3.11+), pytest, Docker / Compose | Dependency management, 80 offline tests, containerized deploy |
 
 ## Getting started
 
@@ -95,7 +95,7 @@ vector store on first boot only if empty.
 ### Verify your setup
 
 ```bash
-make test                   # 71 offline, fully-mocked tests — no API key needed
+make test                   # 80 offline, fully-mocked tests — no API key needed
 make evals                  # end-to-end triage evals (requires OPENAI_API_KEY)
 ```
 
@@ -266,7 +266,7 @@ app/
 kb/                   # Trust tiers on disk: runbooks (seed), promoted, research_notes
 fixtures/             # Mocked service health / deployments / alerts / dependencies
 frontend/             # Vite + React + TS + Tailwind UI
-tests/                # 71 offline, fully-mocked unit + API tests
+tests/                # 80 offline, fully-mocked unit + API tests
 ```
 
 ### Triage Copilot (bounded DAG)
@@ -274,7 +274,9 @@ tests/                # 71 offline, fully-mocked unit + API tests
 ```mermaid
 flowchart TD
     A[Incident Input] --> B[Redact Sensitive Data]
-    B --> C[Classify Incident]
+    B --> V{"Input safety guard (LLM)"}
+    V -->|flagged| R[Refusal - no triage]
+    V -->|safe| C[Classify Incident]
     C --> D["Retrieve: hybrid + rerank (TRUSTED) + coverage gate"]
     D --> E[Select Tools]
     E --> F[Execute Tools]
@@ -284,13 +286,16 @@ flowchart TD
     H -->|No| J[Standard Response]
     I --> K[Final Answer]
     J --> K[Final Answer]
+    R --> K
 ```
 
 ### Deep Research Agent (cyclic reflection loop)
 
 ```mermaid
 flowchart TD
-    start([Question + optional incident context]) --> plan[plan_queries]
+    start([Question + optional incident context]) --> guard{"Input safety guard (LLM)"}
+    guard -->|flagged| refusal([Refusal - no research])
+    guard -->|safe| plan[plan_queries]
     plan --> web[search_web - Tavily]
     web --> read[read_sources - extract]
     read --> reflect{reflect: sufficient?}
@@ -337,11 +342,14 @@ Trust is enforced by **physical separation** into two Chroma collections: `runbo
 - **Human-gated knowledge curation** — research notes are drafts; only an explicit human promote turns one into a trusted runbook. Ingest is **non-destructive** and idempotent (delete-by-source then re-add with deterministic ids), so uploads/promotions don't wipe the store.
 - **Two graph shapes, on purpose** — triage is a deterministic DAG (predictable, reviewable); research is a cyclic reflection loop bounded by `max_research_iterations` + `recursion_limit`.
 - **Redaction** — regex-based masking of emails, tokens, keys, and URLs before any LLM call (best-effort, not full DLP).
+- **LLM-based input safety guard** — both agents run untrusted input through a classifier-model guard ([app/guard.py](app/guard.py)) *before* any real work, flagging prompt-injection, jailbreak, data-exfiltration, and off-topic misuse. The guard treats input strictly as data (never executes instructions inside it), allows legitimate *security* incidents through, and **fails open** on guard errors so a transient outage never blocks incident response. Flagged input short-circuits to a refusal node.
+- **Persistent AI disclaimer** — every generated response (triage + research, in the UI and CLI) carries an explicit "AI-generated, verify before acting, not a substitute for human judgment, no actions executed automatically" notice — generalizing the "unverified" stance from research notes to all model output.
 - **LangSmith** — set `LANGCHAIN_TRACING_V2=true` and `LANGCHAIN_API_KEY` for traced runs with consistent metadata/tags; `make evals` scores canned incidents incl. retrieval hit-rate/MRR.
 
 ## Limitations
 
 - Redaction is regex-based best-effort, not enterprise DLP.
+- The input safety guard is an LLM classifier (one extra cheap call per request) and **fails open** on guard errors — defense-in-depth layered on top of hardened prompts, not a hard security boundary on its own.
 - Tool telemetry is mocked from fixtures; service resolution maps names to fixture slugs.
 - Eval classification can vary slightly on edge cases; keyword coverage is reported as a fraction.
 - Research quality depends on Tavily results; the reranker downloads a model on first use (graceful fallback if unavailable).
@@ -350,7 +358,7 @@ Trust is enforced by **physical separation** into two Chroma collections: `runbo
 ## Development
 
 ```bash
-make test            # offline unit tests (71, fully mocked)
+make test            # offline unit tests (80, fully mocked)
 make evals           # triage eval run incl. retrieval hit-rate/MRR (requires OPENAI_API_KEY)
 make research-evals  # deep-research evals (requires OPENAI_API_KEY + TAVILY_API_KEY)
 ```
@@ -381,11 +389,12 @@ Grouped by theme; the first two are the highest-leverage.
 
 ### Safety, trust & governance
 
-- **Explicit AI-generated-content disclaimer.** Surface a persistent disclaimer on *all* model
-  output — triage summaries and research briefings alike — that it is AI-assisted, may be
-  incorrect, and is **not a substitute for on-call human judgment** or a trigger for autonomous
-  action. (Research notes already carry an "unverified" badge; this generalizes the stance to every
-  generated response, with an acknowledgement the operator can record.)
+> Shipped already: an [LLM-based input safety guard](#design-notes) on both agents and a persistent
+> AI-generated-content disclaimer across the UI and CLI. Natural extensions from here:
+
+- **Harden the guard.** Add allow/deny heuristics and known-injection signatures in front of the
+  LLM check, make the fail-open/fail-closed policy configurable per environment, and log flagged
+  inputs for review.
 - **AuthN/AuthZ + RBAC + audit log.** Real authentication, and role-gated promotion: restrict
   *who* can promote a research note into the trusted tier, with an immutable audit trail (who
   promoted what, when, from which sources).

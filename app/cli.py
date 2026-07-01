@@ -1,11 +1,16 @@
 import typer
 
 from app.config import build_run_config
+from app.guard import AI_DISCLAIMER
 from app.research.runner import build_research_result, stream_research_events
 from app.runner import build_triage_result, stream_triage_events
 from app.state import IncidentState
 
 app = typer.Typer(add_completion=False, no_args_is_help=True)
+
+
+def _print_disclaimer() -> None:
+    typer.secho(f"\nNote: {AI_DISCLAIMER}", fg=typer.colors.BRIGHT_BLACK, err=True)
 
 
 @app.callback()
@@ -33,6 +38,7 @@ def triage(
         elif kind == "final" and not streamed:
             typer.echo(build_triage_result(data)["final_response"])
     typer.echo("")
+    _print_disclaimer()
 
 
 @app.command()
@@ -52,6 +58,7 @@ def research(
         elif kind == "final" and not streamed:
             typer.echo(build_research_result(data)["report"])
     typer.echo("")
+    _print_disclaimer()
 
 
 if __name__ == "__main__":

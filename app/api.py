@@ -67,6 +67,7 @@ class TriageResponse(BaseModel):
     used_research_notes: bool = False
     note_sources: list[Source] = []
     suggested_research_question: str = ""
+    input_rejected: bool = False
 
 
 def _sse(event: str, data: str) -> str:
@@ -141,6 +142,7 @@ class ResearchResponse(BaseModel):
     sources: list[ResearchSource]
     iterations: int
     sub_queries: list[str]
+    input_rejected: bool = False
 
 
 @app.post("/research", response_model=ResearchResponse)

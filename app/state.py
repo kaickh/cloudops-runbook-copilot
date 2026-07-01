@@ -17,6 +17,9 @@ RiskLevel = Literal["low", "medium", "high"]
 class IncidentState(TypedDict, total=False):
     incident_text: str
     redacted_text: str
+    input_safe: bool
+    input_rejected: bool
+    input_rejection_reason: str
     service_hint: Optional[str]
     service_resolved: bool
     resolved_service: Optional[str]

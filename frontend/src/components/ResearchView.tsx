@@ -1,7 +1,8 @@
-import { BookmarkPlus, Check, Globe, Search } from "lucide-react";
+import { BookmarkPlus, Check, Globe, Search, ShieldAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 import { saveResearchNote } from "../api/research";
 import { useResearch } from "../hooks/useResearch";
+import { AiDisclaimer } from "./AiDisclaimer";
 import { ResearchTracePanel } from "./ResearchTracePanel";
 import { StreamingResponse } from "./StreamingResponse";
 
@@ -132,6 +133,23 @@ export function ResearchView({
         />
       )}
 
+      {research.result?.input_rejected && (
+        <div
+          role="alert"
+          className="flex gap-3 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-red-900 dark:border-red-800 dark:bg-red-950/40 dark:text-red-100"
+        >
+          <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-red-600 dark:text-red-400" />
+          <div>
+            <p className="font-semibold">Blocked by input safety check</p>
+            <p className="mt-1 text-sm text-red-900/90 dark:text-red-100/80">
+              This question was flagged as a possible prompt-injection or misuse
+              attempt and was not researched. Re-submit a plain operational
+              research question.
+            </p>
+          </div>
+        </div>
+      )}
+
       {(research.reportText || research.isStreaming) && (
         <section className="space-y-3">
           <StreamingResponse
@@ -139,7 +157,11 @@ export function ResearchView({
             isStreaming={research.isStreaming}
           />
 
-          {research.result && !research.isStreaming && (
+          {!research.isStreaming &&
+            research.reportText &&
+            !research.result?.input_rejected && <AiDisclaimer />}
+
+          {research.result && !research.isStreaming && !research.result.input_rejected && (
             <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"

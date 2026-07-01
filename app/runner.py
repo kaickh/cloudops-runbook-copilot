@@ -82,6 +82,7 @@ def _suggested_research_question(state: dict) -> str:
 def build_triage_result(state: dict) -> dict:
     notes = state.get("retrieved_notes", [])
     return {
+        "input_rejected": state.get("input_rejected", False),
         "incident_type": state.get("incident_type"),
         "severity": state.get("severity"),
         "risk_level": state.get("risk_level"),

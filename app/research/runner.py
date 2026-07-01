@@ -35,6 +35,7 @@ def build_research_result(state: dict) -> dict:
         "sources": _dedupe_sources(state.get("sources", [])),
         "iterations": state.get("iterations", 0),
         "sub_queries": state.get("sub_queries", []),
+        "input_rejected": state.get("input_rejected", False),
     }
 
 

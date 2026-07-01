@@ -7,6 +7,11 @@ class ResearchState(TypedDict, total=False):
     question: str
     incident_context: str
 
+    # Input safety guard
+    input_safe: bool
+    input_rejected: bool
+    input_rejection_reason: str
+
     # Loop control
     iterations: int
     sub_queries: list[str]
