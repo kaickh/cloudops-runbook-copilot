@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="920" viewBox="0 0 920 920" font-family="'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#94A3B8"/>
+    </marker>
+    <marker id="arrowRej" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arrowLoop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7C3AED"/>
+    </marker>
+    <style>
+      .edge    { stroke:#94A3B8; stroke-width:2; fill:none; }
+      .edgeR   { stroke:#DC2626; stroke-width:2; fill:none; stroke-dasharray:6 4; }
+      .edgeL   { stroke:#7C3AED; stroke-width:2; fill:none; stroke-dasharray:7 4; }
+      .lbl     { fill:#475569; font-size:12px; font-weight:600; }
+      .lblL    { fill:#6D28D9; font-size:12px; font-weight:700; }
+      .lblbg   { fill:#ffffff; opacity:0.92; }
+      .title   { font-size:15px; font-weight:700; }
+      .sub     { font-size:11px; fill:#64748B; }
+      .proc    { fill:#EFF6FF; stroke:#2563EB; stroke-width:1.6; }
+      .proc-t  { fill:#1E3A8A; }
+      .dec     { fill:#FEF3C7; stroke:#D97706; stroke-width:1.6; }
+      .dec-t   { fill:#92400E; }
+      .resp    { fill:#DCFCE7; stroke:#16A34A; stroke-width:1.6; }
+      .resp-t  { fill:#166534; }
+      .rej     { fill:#FEE2E2; stroke:#DC2626; stroke-width:1.6; }
+      .rej-t   { fill:#991B1B; }
+      .pill    { fill:#EEF2FF; stroke:#4F46E5; stroke-width:1.8; }
+      .pill-t  { fill:#3730A3; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="920" height="920" fill="#ffffff"/>
+
+  <!-- legend -->
+  <g transform="translate(624,470)">
+    <rect x="0" y="0" width="270" height="152" rx="10" fill="#F8FAFC" stroke="#E2E8F0"/>
+    <text x="14" y="24" font-size="12" font-weight="700" fill="#334155">Legend</text>
+    <rect x="14" y="36" width="16" height="12" rx="3" class="proc"/><text x="38" y="46" font-size="11" fill="#475569">Process node</text>
+    <rect x="14" y="56" width="16" height="12" rx="3" class="dec"/><text x="38" y="66" font-size="11" fill="#475569">Decision / routing</text>
+    <rect x="14" y="76" width="16" height="12" rx="3" class="resp"/><text x="38" y="86" font-size="11" fill="#475569">LLM synthesis (streamed)</text>
+    <rect x="14" y="96" width="16" height="12" rx="3" class="rej"/><text x="38" y="106" font-size="11" fill="#475569">Refusal (short-circuit)</text>
+    <rect x="14" y="116" width="16" height="12" rx="3" class="pill"/><text x="38" y="126" font-size="11" fill="#475569">Start / end</text>
+    <line x1="14" y1="141" x2="30" y2="141" class="edgeL"/><text x="38" y="145" font-size="11" fill="#475569">Feedback loop (bounded)</text>
+  </g>
+
+  <!-- edges -->
+  <path class="edge" d="M320,68 V114" marker-end="url(#arrow)"/>
+  <path class="edge" d="M320,226 V272" marker-end="url(#arrow)"/>
+  <path class="edge" d="M320,336 V376" marker-end="url(#arrow)"/>
+  <path class="edge" d="M320,434 V474" marker-end="url(#arrow)"/>
+  <path class="edge" d="M320,538 V552" marker-end="url(#arrow)"/>
+  <path class="edge" d="M320,672 V722" marker-end="url(#arrow)"/>
+  <path class="edge" d="M320,786 V832" marker-end="url(#arrow)"/>
+  <!-- guard flagged -> reject -> end -->
+  <path class="edgeR" d="M425,170 H580" marker-end="url(#arrowRej)"/>
+  <path class="edgeR" d="M715,198 V232" marker-end="url(#arrowRej)"/>
+  <!-- feedback loop: reflect -> plan_queries -->
+  <path class="edgeL" d="M190,612 H95 V304 H160" marker-end="url(#arrowLoop)"/>
+
+  <!-- edge labels -->
+  <g><rect class="lblbg" x="298" y="240" width="44" height="16"/><text class="lbl" x="320" y="252" text-anchor="middle">safe</text></g>
+  <g><rect class="lblbg" x="472" y="150" width="56" height="16"/><text class="lbl" x="500" y="162" text-anchor="middle">flagged</text></g>
+  <g><rect class="lblbg" x="330" y="688" width="164" height="16"/><text class="lbl" x="412" y="700" text-anchor="middle">yes, or max reached</text></g>
+  <g>
+    <rect class="lblbg" x="20" y="436" width="150" height="34"/>
+    <text class="lblL" x="95" y="450" text-anchor="middle">no, iters &lt; max</text>
+    <text class="lblL" x="95" y="465" text-anchor="middle">gaps -&gt; iterate</text>
+  </g>
+
+  <!-- nodes -->
+  <!-- start pill -->
+  <rect class="pill" x="140" y="24" width="360" height="44" rx="22"/>
+  <text class="title pill-t" x="320" y="51" text-anchor="middle">Question (+ optional incident context)</text>
+
+  <!-- guard diamond -->
+  <polygon class="dec" points="320,114 425,170 320,226 215,170"/>
+  <text class="title dec-t" x="320" y="166" text-anchor="middle">Input safe?</text>
+  <text class="sub" x="320" y="184" text-anchor="middle">LLM safety guard</text>
+
+  <!-- reject -->
+  <rect class="rej" x="580" y="142" width="270" height="56" rx="10"/>
+  <text class="title rej-t" x="715" y="167" text-anchor="middle">Reject input - refusal</text>
+  <text class="sub" x="715" y="186" text-anchor="middle">no research performed</text>
+  <!-- reject terminal -->
+  <rect class="pill" x="640" y="232" width="150" height="40" rx="20"/>
+  <text class="title pill-t" x="715" y="257" text-anchor="middle">Refusal / END</text>
+
+  <!-- plan_queries -->
+  <rect class="proc" x="160" y="272" width="320" height="64" rx="10"/>
+  <text class="title proc-t" x="320" y="301" text-anchor="middle">plan_queries</text>
+  <text class="sub" x="320" y="320" text-anchor="middle">LLM, seeds from trusted KB, then steered by gaps</text>
+
+  <!-- search_web -->
+  <rect class="proc" x="160" y="376" width="320" height="58" rx="10"/>
+  <text class="title proc-t" x="320" y="402" text-anchor="middle">search_web</text>
+  <text class="sub" x="320" y="421" text-anchor="middle">Tavily search per sub-query</text>
+
+  <!-- read_sources -->
+  <rect class="proc" x="160" y="474" width="320" height="64" rx="10"/>
+  <text class="title proc-t" x="320" y="503" text-anchor="middle">read_sources</text>
+  <text class="sub" x="320" y="522" text-anchor="middle">extract full pages, dedupe across rounds</text>
+
+  <!-- reflect diamond -->
+  <polygon class="dec" points="320,552 450,612 320,672 190,612"/>
+  <text class="title dec-t" x="320" y="608" text-anchor="middle">Evidence sufficient?</text>
+  <text class="sub" x="320" y="626" text-anchor="middle">reflection</text>
+
+  <!-- synthesize -->
+  <rect class="resp" x="160" y="722" width="320" height="64" rx="10"/>
+  <text class="title resp-t" x="320" y="751" text-anchor="middle">synthesize_report</text>
+  <text class="sub" x="320" y="770" text-anchor="middle">streamed, cited briefing</text>
+
+  <!-- final pill -->
+  <rect class="pill" x="220" y="832" width="200" height="44" rx="22"/>
+  <text class="title pill-t" x="320" y="859" text-anchor="middle">Cited briefing</text>
+</svg>

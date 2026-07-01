@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="620" viewBox="0 0 940 620" font-family="'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#94A3B8"/>
+    </marker>
+    <marker id="arrowGrn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#16A34A"/>
+    </marker>
+    <marker id="arrowVio" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7C3AED"/>
+    </marker>
+    <style>
+      .edge   { stroke:#94A3B8; stroke-width:2; fill:none; }
+      .edgeDash { stroke:#94A3B8; stroke-width:2; fill:none; stroke-dasharray:6 4; }
+      .edgeVio { stroke:#7C3AED; stroke-width:2; fill:none; stroke-dasharray:7 4; }
+      .edgeGrn { stroke:#16A34A; stroke-width:2.6; fill:none; }
+      .lbl    { fill:#475569; font-size:12px; font-weight:600; }
+      .lblGrn { fill:#15803D; font-size:12px; font-weight:700; }
+      .lblVio { fill:#6D28D9; font-size:12px; font-weight:700; }
+      .lblbg  { fill:#ffffff; opacity:0.92; }
+      .title  { font-size:15px; font-weight:700; }
+      .sub    { font-size:11px; fill:#64748B; }
+      .proc   { fill:#EFF6FF; stroke:#2563EB; stroke-width:1.6; }
+      .proc-t { fill:#1E3A8A; }
+      .human  { fill:#FEF3C7; stroke:#D97706; stroke-width:1.6; }
+      .human-t{ fill:#92400E; }
+      .trust  { fill:#DCFCE7; stroke:#16A34A; stroke-width:1.6; }
+      .trust-t{ fill:#166534; }
+      .notes  { fill:#EDE9FE; stroke:#7C3AED; stroke-width:1.6; }
+      .notes-t{ fill:#5B21B6; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="940" height="620" fill="#ffffff"/>
+
+  <!-- legend -->
+  <g transform="translate(24,24)">
+    <rect x="0" y="0" width="248" height="140" rx="10" fill="#F8FAFC" stroke="#E2E8F0"/>
+    <text x="14" y="24" font-size="12" font-weight="700" fill="#334155">Legend</text>
+    <rect x="14" y="36" width="16" height="12" rx="3" class="proc"/><text x="38" y="46" font-size="11" fill="#475569">Agent / process</text>
+    <rect x="14" y="56" width="16" height="12" rx="3" class="human"/><text x="38" y="66" font-size="11" fill="#475569">Human step (the gate)</text>
+    <rect x="14" y="76" width="16" height="12" rx="3" class="trust"/><text x="38" y="86" font-size="11" fill="#475569">Trusted Chroma collection</text>
+    <rect x="14" y="96" width="16" height="12" rx="3" class="notes"/><text x="38" y="106" font-size="11" fill="#475569">Unverified Chroma collection</text>
+    <line x1="14" y1="124" x2="30" y2="124" class="edgeGrn"/><text x="38" y="128" font-size="11" fill="#475569">Only path AI content becomes trusted</text>
+  </g>
+
+  <!-- edges -->
+  <!-- 1: triage -> research (user action, dashed) -->
+  <path class="edgeDash" d="M250,288 C312,236 322,120 348,86" marker-end="url(#arrow)"/>
+  <!-- 2: research -> save -->
+  <path class="edge" d="M590,78 C650,102 662,120 690,142" marker-end="url(#arrow)"/>
+  <!-- 3: save -> notes -->
+  <path class="edge" d="M795,196 V280" marker-end="url(#arrow)"/>
+  <!-- 4: notes -> human review -->
+  <path class="edge" d="M800,364 C800,432 762,452 732,480" marker-end="url(#arrow)"/>
+  <!-- 5: human review -> trusted (promote, human-gated) -->
+  <path class="edgeGrn" d="M600,516 H454" marker-end="url(#arrowGrn)"/>
+  <!-- 6: trusted -> triage (grounds) -->
+  <path class="edge" d="M300,482 C224,436 158,404 150,352" marker-end="url(#arrow)"/>
+  <!-- 7: notes -> triage (labeled, down-weighted, dashed violet) -->
+  <path class="edgeVio" d="M700,320 C520,300 372,300 256,314" marker-end="url(#arrowVio)"/>
+
+  <!-- edge labels -->
+  <g><rect class="lblbg" x="238" y="182" width="132" height="16"/><text class="lbl" x="304" y="194" text-anchor="middle">run deep research</text></g>
+  <g><rect class="lblbg" x="452" y="500" width="158" height="16"/><text class="lblGrn" x="531" y="512" text-anchor="middle">promote (human-gated)</text></g>
+  <g><rect class="lblbg" x="120" y="408" width="80" height="16"/><text class="lbl" x="160" y="420" text-anchor="middle">grounds</text></g>
+  <g><rect class="lblbg" x="400" y="288" width="158" height="16"/><text class="lblVio" x="479" y="300" text-anchor="middle">labeled, down-weighted</text></g>
+
+  <!-- nodes -->
+  <!-- triage -->
+  <rect class="proc" x="40" y="272" width="210" height="76" rx="10"/>
+  <text class="title proc-t" x="145" y="304" text-anchor="middle">Triage</text>
+  <text class="sub" x="145" y="323" text-anchor="middle">(thin runbook coverage)</text>
+
+  <!-- deep research -->
+  <rect class="proc" x="350" y="36" width="240" height="68" rx="10"/>
+  <text class="title proc-t" x="470" y="66" text-anchor="middle">Deep Research Agent</text>
+  <text class="sub" x="470" y="85" text-anchor="middle">cyclic web research</text>
+
+  <!-- save draft note -->
+  <rect class="proc" x="690" y="120" width="210" height="76" rx="10"/>
+  <text class="title proc-t" x="795" y="152" text-anchor="middle">Save as DRAFT note</text>
+  <text class="sub" x="795" y="171" text-anchor="middle">provenance tagged</text>
+
+  <!-- research notes collection (cylinder) -->
+  <path class="notes" d="M700,292 a100,12 0 0 1 200,0 v60 a100,12 0 0 1 -200,0 z"/>
+  <path d="M700,292 a100,12 0 0 0 200,0" fill="none" stroke="#7C3AED" stroke-width="1.6"/>
+  <text class="title notes-t" x="800" y="322" text-anchor="middle">Research Notes</text>
+  <text class="sub" x="800" y="340" text-anchor="middle">collection - unverified</text>
+
+  <!-- human review -->
+  <rect class="human" x="600" y="480" width="232" height="68" rx="10"/>
+  <text class="title human-t" x="716" y="510" text-anchor="middle">Human review + edit</text>
+  <text class="sub" x="716" y="529" text-anchor="middle">reviews, edits, approves</text>
+
+  <!-- trusted runbooks collection (cylinder) -->
+  <path class="trust" d="M234,492 a110,12 0 0 1 220,0 v60 a110,12 0 0 1 -220,0 z"/>
+  <path d="M234,492 a110,12 0 0 0 220,0" fill="none" stroke="#16A34A" stroke-width="1.6"/>
+  <text class="title trust-t" x="344" y="522" text-anchor="middle">Trusted Runbooks</text>
+  <text class="sub" x="344" y="540" text-anchor="middle">collection</text>
+</svg>

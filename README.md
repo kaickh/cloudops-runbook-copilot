@@ -271,63 +271,27 @@ tests/                # 80 offline, fully-mocked unit + API tests
 
 ### Triage Copilot (bounded DAG)
 
-```mermaid
-flowchart TD
-    A[Incident Input] --> B[Redact Sensitive Data]
-    B --> V{"Input safety guard (LLM)"}
-    V -->|flagged| R[Refusal - no triage]
-    V -->|safe| C[Classify Incident]
-    C --> D["Retrieve: hybrid + rerank (TRUSTED) + coverage gate"]
-    D --> E[Select Tools]
-    E --> F[Execute Tools]
-    F --> G[Assess Risk]
-    G --> H{Approval Required?}
-    H -->|Yes| I[Escalation-Safe Response]
-    H -->|No| J[Standard Response]
-    I --> K[Final Answer]
-    J --> K[Final Answer]
-    R --> K
-```
+<p align="center">
+  <img src="docs/img/triage-graph.svg" alt="Triage Copilot bounded DAG: redact -> input safety guard -> classify -> retrieve (hybrid + rerank + coverage gate) -> select tools -> execute tools -> assess risk -> standard or escalation-safe response, with flagged input short-circuiting to a refusal" width="620">
+</p>
 
 ### Deep Research Agent (cyclic reflection loop)
 
-```mermaid
-flowchart TD
-    start([Question + optional incident context]) --> guard{"Input safety guard (LLM)"}
-    guard -->|flagged| refusal([Refusal - no research])
-    guard -->|safe| plan[plan_queries]
-    plan --> web[search_web - Tavily]
-    web --> read[read_sources - extract]
-    read --> reflect{reflect: sufficient?}
-    reflect -->|"no, iters < max"| plan
-    reflect -->|"yes or max"| synth[synthesize cited report]
-    synth --> done([Cited briefing])
-```
+<p align="center">
+  <img src="docs/img/research-graph.svg" alt="Deep Research Agent cyclic loop: input safety guard -> plan_queries -> search_web (Tavily) -> read_sources -> reflect; if evidence is insufficient and under the max iterations it loops back to plan_queries, otherwise it synthesizes a cited briefing" width="620">
+</p>
 
 ### Governed knowledge flywheel (trust tiers)
 
-```mermaid
-flowchart TD
-    triage["Triage (weak coverage)"] -. user action .-> research[Deep Research Agent]
-    research --> note["Save as DRAFT research note (provenance)"]
-    note --> notesStore[(Research Notes collection - unverified)]
-    notesStore -. labeled, down-weighted .-> triage
-    notesStore --> review["Human review + edit"]
-    review -->|promote| trusted[(Trusted Runbooks collection)]
-    trusted --> triage
-```
+<p align="center">
+  <img src="docs/img/knowledge-flywheel.svg" alt="Governed knowledge flywheel: a triage with thin coverage triggers the Deep Research Agent, whose output is saved as a DRAFT note in a separate unverified Chroma collection; that tier is only fed back to triage down-weighted and labeled, while a human reviews and edits a note and the promote step (the only path AI content becomes trusted) moves it into the Trusted Runbooks collection that grounds triage" width="720">
+</p>
 
 ### RAG retrieval pipeline
 
-```mermaid
-flowchart LR
-    q[Query + incident_type/service] --> bm25[BM25 sparse]
-    q --> dense[Chroma dense]
-    bm25 --> rrf[EnsembleRetriever - RRF]
-    dense --> rrf
-    rrf --> rerank["FlashRank cross-encoder (top_n)"]
-    rerank --> gate["coverage gate -> kb_coverage"]
-```
+<p align="center">
+  <img src="docs/img/rag-pipeline.svg" alt="RAG retrieval pipeline: the query (enriched with incident_type/service) fans out to BM25 sparse and Chroma dense retrievers (fetch_k=20 each), fused by an EnsembleRetriever via Reciprocal Rank Fusion, reranked by a FlashRank cross-encoder down to top k=4 (with graceful fallback to dense), then a coverage gate emits kb_coverage and kb_coverage_weak" width="880">
+</p>
 
 Trust is enforced by **physical separation** into two Chroma collections: `runbooks` (trusted: seed + uploads + promoted) and `research_notes` (AI-generated drafts). Every chunk carries provenance metadata (`source_type`, `status`, `origin_urls`, `generated_by`, `created_at`, `section`, `title`, `source`). Triage grounds on the trusted tier; research notes appear only as clearly-labeled, down-weighted supplementary context, and the responder is instructed to caveat any reliance on them.
 
@@ -415,5 +379,3 @@ Grouped by theme; the first two are the highest-leverage.
 - **Multi-tenant service registry** instead of a fixture-derived service catalog.
 - **Parallel research sub-agents (supervisor pattern)** and contextual-retrieval embeddings for
   deeper, faster investigations.
-
-See [docs/demo.md](docs/demo.md) for a review-call walkthrough.
